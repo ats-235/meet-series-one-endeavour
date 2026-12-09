@@ -29,6 +29,8 @@ A Chromebox. Board `ENDEAVOUR-HMDJ`, i7-8550U, 4 GB RAM, 128 GB SATA SSD, and th
 
 The full technical write-up is in **[docs/google-meet-series-one-endeavour.md](docs/google-meet-series-one-endeavour.md)**: teardown, measurements, flashing, and the protocol work on the peripherals.
 
+Every part number, PCI ID, OUI and firmware revision measured on this unit is indexed in **[Parts and part numbers](#parts-and-part-numbers)**.
+
 ## The room, wired
 
 <img src="assets/architecture.svg" alt="Physical wiring: compute system, four PoE downlinks, camera, touch controller, audio bar, LAN uplink" width="100%">
@@ -89,6 +91,78 @@ scripts/  the glue that makes the room work
 - **The audio bar's microphone array** is not exposed over USB, and its Ethernet protocol is not documented. Its gRPC port only exposes a firmware updater (`loonix.embedded.updater.LoonixUpdater`), and the 33 RTSP mount points tried all return 404. The speaker works, the microphone does not.
 - **The camera's ONVIF endpoint** is advertised on port 1000 but never listens, so ONVIF discovery is unusable. gRPC is the real API.
 - **The camera's on-device people counting** (`GetPeopleCount`) refuses to start without the detector being enabled first. Not solved.
+
+## Parts and part numbers
+
+Everything below was read off the hardware or out of `lspci`, `dmidecode` and the Lenovo maintenance manual. It is here so that a search for any of these identifiers lands somewhere useful.
+
+### Kit and compute identity
+
+| Part | Identifier | Notes |
+|---|---|---|
+| Product | **Google Meet Series One Room Kits by Lenovo**, gen 1, **Small Room Kit** | MTM **`20WA0006FR`**, family `20WA` |
+| Compute System | board **`ENDEAVOUR`**, HWID **`ENDEAVOUR-HMDJ`** | ChromeOS board `endeavour-signed-mp-v3keys` |
+| Mainboard | **`DA00WNMBCE0 REV: E`** | silkscreen, date code 1828 |
+| ODM | **Quanta Computer** | the OUI seen on the LAN, not Lenovo |
+| Embedded controller | **`endeavour_v2.0.4278`** (RO) / **`endeavour_v2.0.4279`** (RW) | built 2020-11-20, never updated |
+| Security chip | **CR50** | not Ti50 |
+| SPI flash | **Winbond `W25Q128.V..M`**, 16 MB (16384 kB) | **WSON-8**, cannot be clipped |
+| Stock firmware | fwid **`Google_Endeavour.13259.144.0`**, ro_fwid **`Google_Endeavour.13259.80.0`** | ChromeOS R132, `16093.68.30` |
+| Power supply | **19 V / 4.74 A, 90 W**, barrel jack | adapter included |
+| Dimensions | **284 x 135 x 29 mm, 985 g** | |
+
+### Board silicon
+
+| Function | Part | ID |
+|---|---|---|
+| CPU | **Intel Core i7-8550U**, Kaby Lake-R, 4C / 8T, 15 W | - |
+| GPU | Intel **UHD Graphics 620** | `8086:5917` |
+| PCH SATA / AHCI | Sunrise Point-LP | `8086:9d03` |
+| USB xHCI | Sunrise Point-LP | `8086:9d2f` |
+| HD Audio | Sunrise Point-LP | `8086:9d71` |
+| SD host controller | Sunrise Point-LP, no visible reader | `8086:9d2d` |
+| SoC UARTs | | `8086:9d66`, `8086:9d27` |
+| Uplink NIC | **Realtek `RTL8111/8168`** | `10ec:8168` |
+| PoE downlink NIC, x4 | **Intel `I350`** | `8086:1521` |
+| Wi-Fi | **Intel `Wireless 7265`**, 2x2 AC + BT 4.2 | `8086:095a` |
+| Edge TPU, x2 | **Coral M.2 Accelerator with Dual Edge TPU**, Global Unichip Corp. | `1ac1:089a` |
+| RAM | **Transcend `TS256MSH64V4X`** 2 GB SO-DIMM DDR4-2400 1Rx16 1.2 V + 2 GB soldered | 4 GB total, one slot |
+| SSD | **SanDisk `SD9SN8W1`** 128 GB, M.2 2280, SATA | rev `7000` |
+| Fan | **Sunon `EG50060S1-1C020-S9A`**, 5 V 2.5 W | copper heat pipe |
+| RTC cell | **Murata `ML1220`** 3 V rechargeable | never a CR2032 |
+| M.2 slots | 1 x 2280 SSD, 1 x 2280 Coral, 1 x 2230 A/E Wi-Fi | three, all reachable |
+
+### Peripherals
+
+| Peripheral | Identifier | Notes |
+|---|---|---|
+| **Smart Camera** | model **`GHF10L`**, **Huddly AS**, OUI `90:E2:FC` | 12 MP 1/2.3", 1080p30, f/2.8, 120 degree HFOV |
+| Camera identity | ONVIF name **`Smart Camera - Series One`**, serial **`AAC0SG73`**, DHCP hostname **`falcon`**, vendor class `Huddly Smart Camera` | |
+| Camera services | **RTSP 554**, **gRPC 50051** `huddly.HuddlyService`, WS-Discovery UDP 3702 | ONVIF HTTP 1000 is advertised but never listens |
+| Camera RTSP | `rtsp://<ip>:554/main-video?width=1920&height=1080` | the query string is mandatory |
+| **Smart Audio Bar** | **Inventec Appliances**, OUI `F8:89:3C` | 20 W RMS, 80 Hz-24 kHz, 8-mic array, 4 m pickup |
+| Bar USB | **`18d1:8004`** Google Inc. **`Viking`**, ALSA card `Viking` | USB Audio Class, speaker only |
+| Bar services | static **`192.168.16.2`**, **RTSP 554**, **gRPC 11000** `loonix.embedded.updater.LoonixUpdater` | TCP 15000 and 20000-24000 also open |
+| Bar firmware | **`wshw_os.viking...2024.10.04.07`** | RTC stuck on 2023-12-19 |
+| **Remote** | 2.4 GHz RF, 10 keys, 38-key QWERTY on the back, Li-ion + USB dock | no part number printed on the unit |
+| Peripheral segment | **`192.168.16.0/24`**, compute at `192.168.16.1` | the bar only speaks to `.1` |
+
+### Firmware, drivers and tooling
+
+| Item | Version / reference |
+|---|---|
+| Firmware installed | **`MrChromebox-2609.3`**, coreboot + edk2 |
+| UEFI Full ROM image | **`coreboot_edk2-endeavour-mrchromebox_20261027.rom`** |
+| RW_LEGACY image | **`rwl_altfw-kbl_18-mrchromebox_20260927.bin`** |
+| Stock SPI backup | 16 MB, SHA256 `7a699aa2...b3e32`, hash-verified on both sides |
+| `gasket` / `apex` | driver 1.1.4, DKMS, one-line patch for kernel 6.12 |
+| `libedgetpu` | **`libedgetpu1-std` 16.0tf2.17.1** (feranick build, trixie) |
+| `tflite_runtime` | **2.17.1**, cp312 wheel, `numpy < 2` |
+| Unbrick tooling | **WSON-8 probe + CH341A programmer + 1.8 V adapter** |
+| RAM upgrade | 16 GB DDR4-2400 SO-DIMM non-ECC 1.2 V, one slot, 18 GB total |
+| SSD upgrade | 1 TB M.2 2280 **SATA** (NVMe adds nothing) |
+
+Two identifiers are still missing, and neither is printed anywhere on the hardware: the **audio bar model number** and the **remote model number**. Lenovo's PSREF lists the kit as `20WA` and the camera as `GHF10L`, but names no equivalent for the bar.
 
 ## Disclaimer
 
