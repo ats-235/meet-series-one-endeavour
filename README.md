@@ -100,8 +100,8 @@ Everything below was read off the hardware or out of `lspci`, `dmidecode` and th
 
 | Part | Identifier | Notes |
 |---|---|---|
-| Product | **Google Meet Series One Room Kits by Lenovo**, gen 1, **Small Room Kit** | MTM **`20WA0006FR`**, family `20WA` |
-| Compute System | board **`ENDEAVOUR`**, HWID **`ENDEAVOUR-HMDJ`** | ChromeOS board `endeavour-signed-mp-v3keys` |
+| Product | **Google Meet Series One Room Kits by Lenovo**, gen 1, **Small Room Kit** | MTM **`20WA0006FR`**, family `20WA`, Lenovo model **`GQE60L`** |
+| Compute System | board **`ENDEAVOUR`**, HWID **`ENDEAVOUR-HMDJ`** | ChromeOS board `endeavour-signed-mp-v3keys`, date of manufacture 2021-01-05 |
 | Mainboard | **`DA00WNMBCE0 REV: E`** | silkscreen, date code 1828 |
 | ODM | **Quanta Computer** | the OUI seen on the LAN, not Lenovo |
 | Embedded controller | **`endeavour_v2.0.4278`** (RO) / **`endeavour_v2.0.4279`** (RW) | built 2020-11-20, never updated |
