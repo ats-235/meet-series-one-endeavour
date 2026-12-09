@@ -1,0 +1,7 @@
+# build artefacts
+*.ko
+*.o
+*.deb
+*.whl
+__pycache__/
+.venv/
