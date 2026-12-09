@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="492" viewBox="0 0 1040 492" role="img" aria-label="Write-protect on the ENDEAVOUR board: a screw in the orange mounting ring does nothing, a washer bridging the split pad disables write-protect">
+  <title>Write-protect is a split pad, not a screw</title>
+  <defs>
+    <linearGradient id="w-pcb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#101C17"/>
+      <stop offset="100%" stop-color="#0C1512"/>
+    </linearGradient>
+    <radialGradient id="w-washer" cx="0.5" cy="0.35" r="0.7">
+      <stop offset="0%" stop-color="#E6EDF3" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#8B98A8" stop-opacity="0.22"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1040" height="492" fill="#0B0F14"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif">
+    <text x="36" y="52" font-size="26" font-weight="600" fill="#E6EDF3">Write-protect is a split pad, not a screw</text>
+    <text x="36" y="78" font-size="13.5" fill="#6E7F91">The MrChromebox page links ENDEAVOUR to a photo of a different board. Following that photo costs an afternoon.</text>
+  </g>
+
+  <!-- ================= LEFT : wrong ================= -->
+  <rect x="36" y="110" width="470" height="262" rx="14" fill="#131A23" stroke="#5C2026" stroke-width="1.5"/>
+  <text x="58" y="138" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="2.2" fill="#F85149">WHAT THE GUIDE SHOWS</text>
+
+  <rect x="58" y="152" width="426" height="164" rx="8" fill="url(#w-pcb)" stroke="#1E2E26" stroke-width="1.5"/>
+
+  <!-- orange mounting ring + screw -->
+  <circle cx="150" cy="234" r="38" fill="none" stroke="#D29922" stroke-width="4"/>
+  <circle cx="150" cy="234" r="19" fill="#0A1210" stroke="#1E2E26" stroke-width="1.5"/>
+  <circle cx="150" cy="234" r="24" fill="#4A5867" stroke="#6E7F91" stroke-width="2"/>
+  <path d="M138 222 L162 246 M162 222 L138 246" stroke="#202A33" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- untouched split pad -->
+  <rect x="300" y="206" width="26" height="56" rx="2" fill="#B98A3C" stroke="#D9A85A" stroke-width="1.5"/>
+  <rect x="332" y="206" width="26" height="56" rx="2" fill="#B98A3C" stroke="#D9A85A" stroke-width="1.5"/>
+
+  <!-- leader lines -->
+  <path d="M150 279 L150 292" stroke="#6E7F91" stroke-width="1.2"/>
+  <path d="M329 269 L329 292" stroke="#6E7F91" stroke-width="1.2"/>
+  <text x="150" y="306" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#D29922">mounting hole</text>
+  <text x="329" y="306" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#D9A85A">the real pad</text>
+
+  <!-- verdict -->
+  <path d="M60 340 L74 354 M74 340 L60 354" stroke="#F85149" stroke-width="3" stroke-linecap="round"/>
+  <text x="86" y="352" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#F85149">WP_L stays 0 &#183; wpsw_cur stays 1</text>
+
+  <!-- ================= RIGHT : correct ================= -->
+  <rect x="534" y="110" width="470" height="262" rx="14" fill="#131A23" stroke="#1F4D2B" stroke-width="1.5"/>
+  <text x="556" y="138" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="2.2" fill="#3FB950">WHAT ACTUALLY WORKS</text>
+
+  <rect x="556" y="152" width="426" height="164" rx="8" fill="url(#w-pcb)" stroke="#1E2E26" stroke-width="1.5"/>
+
+  <!-- split pad, bridged -->
+  <rect x="680" y="196" width="64" height="76" rx="3" fill="#B98A3C" stroke="#D9A85A" stroke-width="1.5"/>
+  <rect x="754" y="196" width="64" height="76" rx="3" fill="#B98A3C" stroke="#D9A85A" stroke-width="1.5"/>
+
+  <!-- washer -->
+  <circle cx="749" cy="234" r="68" fill="url(#w-washer)" stroke="#E6EDF3" stroke-width="3"/>
+  <circle cx="749" cy="234" r="25" fill="#0A1210" stroke="#E6EDF3" stroke-width="2"/>
+
+  <text x="749" y="330" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#E6EDF3">washer spans both halves</text>
+
+  <path d="M560 348 L568 356 L582 338" fill="none" stroke="#3FB950" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="594" y="352" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#3FB950">WP_L=1 &#183; wpsw_cur=0 &#183; Flash WP: disabled</text>
+
+  <!-- ================= TRAPS ================= -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13">
+    <rect x="36" y="404" width="306" height="46" rx="10" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+    <circle cx="60" cy="427" r="11" fill="#2A1416" stroke="#5C2026" stroke-width="1.2"/>
+    <text x="60" y="432" text-anchor="middle" font-size="11.5" fill="#F85149" font-weight="600">1</text>
+    <text x="82" y="432" fill="#8B98A8">the linked photo is another board</text>
+
+    <rect x="367" y="404" width="306" height="46" rx="10" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+    <circle cx="391" cy="427" r="11" fill="#2A1416" stroke="#5C2026" stroke-width="1.2"/>
+    <text x="391" y="432" text-anchor="middle" font-size="11.5" fill="#F85149" font-weight="600">2</text>
+    <text x="413" y="432" fill="#8B98A8">the orange rings are mounting holes</text>
+
+    <rect x="698" y="404" width="306" height="46" rx="10" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+    <circle cx="722" cy="427" r="11" fill="#2A1416" stroke="#5C2026" stroke-width="1.2"/>
+    <text x="722" y="432" text-anchor="middle" font-size="11.5" fill="#F85149" font-weight="600">3</text>
+    <text x="744" y="432" fill="#8B98A8">a screw head is too small</text>
+  </g>
+</svg>

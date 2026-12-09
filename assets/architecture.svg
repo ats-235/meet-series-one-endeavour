@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="510" viewBox="0 0 1040 510" role="img" aria-label="Physical wiring of the Series One kit after liberation: compute system, four PoE downlinks, camera, touch controller, audio bar, LAN uplink">
+  <title>Physical wiring after liberation</title>
+  <defs>
+    <pattern id="a-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#151D26" stroke-width="1"/>
+    </pattern>
+    <marker id="a-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#58A6FF"/>
+    </marker>
+    <marker id="a-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3FB950"/>
+    </marker>
+    <marker id="a-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#D29922"/>
+    </marker>
+    <marker id="a-arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4A5867"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="510" fill="#0B0F14"/>
+  <rect width="1040" height="510" fill="url(#a-grid)"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif">
+    <text x="36" y="52" font-size="26" font-weight="600" fill="#E6EDF3">Physical wiring, after liberation</text>
+    <text x="36" y="78" font-size="13.5" fill="#6E7F91">Port numbers, wattages and addresses were measured on this unit. Nothing here is documented by Lenovo or Google.</text>
+  </g>
+
+  <!-- ============ LAN uplink ============ -->
+  <rect x="36" y="180" width="200" height="90" rx="12" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+  <text x="56" y="206" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="2" fill="#6E7F91">UPLINK</text>
+  <text x="56" y="231" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#E6EDF3">Realtek RTL8111</text>
+  <text x="56" y="252" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8B98A8">1 &#215; GbE to the LAN</text>
+
+  <line x1="236" y1="225" x2="272" y2="225" stroke="#58A6FF" stroke-width="2" marker-end="url(#a-arrow-blue)"/>
+
+  <!-- ============ Compute ============ -->
+  <rect x="300" y="180" width="370" height="275" rx="16" fill="#131A23" stroke="#3FB950" stroke-width="2"/>
+  <text x="324" y="210" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="2.2" fill="#6E7F91">COMPUTE SYSTEM</text>
+  <text x="322" y="246" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="25" font-weight="700" fill="#3FB950">ENDEAVOUR</text>
+  <text x="324" y="266" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8B98A8">ENDEAVOUR-HMDJ</text>
+  <rect x="324" y="282" width="322" height="1" fill="#232D3A"/>
+
+  <g font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#8B98A8">
+    <text x="324" y="306">i7-8550U &#183; 4C / 8T</text>
+    <text x="324" y="327">4 GB DDR4 &#183; 128 GB SSD</text>
+    <text x="324" y="348">Winbond W25Q128, 16 MB SPI</text>
+    <text x="324" y="369">coreboot + edk2 (MrChromebox)</text>
+    <text x="324" y="390">Debian 13.8 &#183; kernel 6.12</text>
+  </g>
+
+  <rect x="324" y="408" width="176" height="26" rx="13" fill="#0F2417" stroke="#1F4D2B" stroke-width="1"/>
+  <text x="412" y="426" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#3FB950">br0 192.168.16.1</text>
+  <rect x="508" y="408" width="138" height="26" rx="13" fill="#0F2417" stroke="#1F4D2B" stroke-width="1"/>
+  <text x="577" y="426" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#3FB950">2 &#215; Edge TPU</text>
+
+  <!-- left port: uplink -->
+  <rect x="274" y="214" width="26" height="22" rx="3" fill="#0B0F14" stroke="#58A6FF" stroke-width="1.5"/>
+  <text x="287" y="230" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#58A6FF">9</text>
+
+  <!-- right ports -->
+  <g>
+    <rect x="670" y="221" width="26" height="22" rx="3" fill="#0B0F14" stroke="#3FB950" stroke-width="1.5"/>
+    <text x="683" y="237" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3FB950">12</text>
+    <rect x="670" y="289" width="26" height="22" rx="3" fill="#0B0F14" stroke="#3FB950" stroke-width="1.5"/>
+    <text x="683" y="305" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3FB950">11</text>
+    <rect x="670" y="357" width="26" height="22" rx="3" fill="#0B0F14" stroke="#4A5867" stroke-width="1.5"/>
+    <text x="683" y="373" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#4A5867">13</text>
+    <rect x="670" y="425" width="26" height="22" rx="3" fill="#0B0F14" stroke="#D29922" stroke-width="1.5"/>
+    <text x="683" y="441" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#D29922">14</text>
+  </g>
+
+  <!-- links to peripherals -->
+  <line x1="696" y1="232" x2="742" y2="232" stroke="#3FB950" stroke-width="2" marker-end="url(#a-arrow-green)"/>
+  <text x="719" y="224" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3FB950">15 W</text>
+
+  <line x1="696" y1="300" x2="742" y2="300" stroke="#3FB950" stroke-width="2" marker-end="url(#a-arrow-green)"/>
+  <text x="719" y="292" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3FB950">15 W</text>
+
+  <line x1="696" y1="368" x2="742" y2="368" stroke="#4A5867" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#a-arrow-grey)"/>
+
+  <line x1="696" y1="442" x2="742" y2="442" stroke="#D29922" stroke-width="2" marker-end="url(#a-arrow-amber)"/>
+  <text x="719" y="434" text-anchor="middle" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#D29922">100 W</text>
+
+  <!-- ============ Peripherals ============ -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif">
+    <!-- camera -->
+    <rect x="744" y="194" width="260" height="76" rx="12" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+    <text x="764" y="219" font-size="15" font-weight="600" fill="#E6EDF3">Smart Camera</text>
+    <text x="764" y="238" font-size="11.5" fill="#8B98A8">Huddly &#183; ONVIF + gRPC + RTSP</text>
+    <text x="764" y="256" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#39C5CF">/main-video?width=1920</text>
+
+    <!-- touch -->
+    <rect x="744" y="268" width="260" height="64" rx="12" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+    <text x="764" y="293" font-size="15" font-weight="600" fill="#E6EDF3">Touch Controller</text>
+    <text x="764" y="312" font-size="11.5" fill="#8B98A8">PoE 15 W, protocol not explored</text>
+
+    <!-- free -->
+    <text x="764" y="372" font-size="12.5" fill="#4A5867">port 13 &#183; left free</text>
+
+    <!-- audio bar -->
+    <rect x="744" y="396" width="260" height="92" rx="12" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+    <text x="764" y="421" font-size="15" font-weight="600" fill="#E6EDF3">Smart Audio Bar</text>
+    <text x="764" y="440" font-size="11.5" fill="#8B98A8">Inventec &#183; 192.168.16.2 static</text>
+    <rect x="764" y="452" width="112" height="24" rx="12" fill="#0F2417" stroke="#1F4D2B" stroke-width="1"/>
+    <text x="820" y="468" text-anchor="middle" font-size="11" fill="#3FB950">USB speaker</text>
+    <rect x="884" y="452" width="100" height="24" rx="12" fill="#2A1416" stroke="#5C2026" stroke-width="1"/>
+    <text x="934" y="468" text-anchor="middle" font-size="11" fill="#F85149">mic locked</text>
+  </g>
+
+  <!-- ============ Accelerators ============ -->
+  <rect x="36" y="300" width="200" height="140" rx="12" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+  <text x="56" y="326" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="2" fill="#6E7F91">ACCELERATORS</text>
+  <text x="56" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#E6EDF3">2 &#215; Coral Edge TPU</text>
+  <text x="56" y="371" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B98A8">one M.2 module, 8 TOPS</text>
+  <text x="56" y="392" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#3FB950">3.38 ms / inference</text>
+  <text x="56" y="413" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B98A8">296 images / s</text>
+  <text x="56" y="430" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="#6E7F91">gasket + apex, DKMS</text>
+
+  <!-- ============ Legend ============ -->
+  <g font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#8B98A8">
+    <rect x="36" y="468" width="12" height="12" rx="2" fill="#58A6FF"/>
+    <text x="56" y="479">uplink</text>
+    <rect x="126" y="468" width="12" height="12" rx="2" fill="#3FB950"/>
+    <text x="146" y="479">PoE 15 W</text>
+    <rect x="226" y="468" width="12" height="12" rx="2" fill="#D29922"/>
+    <text x="246" y="479">PoE 100 W</text>
+    <rect x="336" y="468" width="12" height="12" rx="2" fill="none" stroke="#4A5867" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="356" y="479">unused</text>
+  </g>
+</svg>

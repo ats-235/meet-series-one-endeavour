@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="470" viewBox="0 0 1040 470" role="img" aria-label="Data path for the camera, the audio bar, the Edge TPUs and the unsolved microphone array">
+  <title>The room stack, end to end</title>
+  <defs>
+    <marker id="s-arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#39C5CF"/></marker>
+    <marker id="s-arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#D29922"/></marker>
+    <marker id="s-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3FB950"/></marker>
+    <marker id="s-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F85149"/></marker>
+  </defs>
+
+  <rect width="1040" height="470" fill="#0B0F14"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif">
+    <text x="36" y="52" font-size="26" font-weight="600" fill="#E6EDF3">The room stack, end to end</text>
+    <text x="36" y="78" font-size="13.5" fill="#6E7F91">Four paths into the same Debian box. Three work, one does not, and the reason is a protocol nobody published.</text>
+  </g>
+
+  <!-- ================= LANE 1 : camera ================= -->
+  <g>
+    <rect x="36" y="110" width="182" height="68" rx="10" fill="#131A23" stroke="#39C5CF" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="250" y="110" width="208" height="68" rx="10" fill="#131A23" stroke="#39C5CF" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="490" y="110" width="208" height="68" rx="10" fill="#131A23" stroke="#39C5CF" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="730" y="110" width="274" height="68" rx="10" fill="#131A23" stroke="#39C5CF" stroke-opacity="0.45" stroke-width="1.5"/>
+    <line x1="220" y1="144" x2="247" y2="144" stroke="#39C5CF" stroke-width="2" marker-end="url(#s-arrow-cyan)"/>
+    <line x1="460" y1="144" x2="487" y2="144" stroke="#39C5CF" stroke-width="2" marker-end="url(#s-arrow-cyan)"/>
+    <line x1="700" y1="144" x2="727" y2="144" stroke="#39C5CF" stroke-width="2" marker-end="url(#s-arrow-cyan)"/>
+  </g>
+
+  <!-- ================= LANE 2 : audio ================= -->
+  <g>
+    <rect x="36" y="192" width="182" height="68" rx="10" fill="#131A23" stroke="#D29922" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="250" y="192" width="208" height="68" rx="10" fill="#131A23" stroke="#D29922" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="490" y="192" width="208" height="68" rx="10" fill="#131A23" stroke="#D29922" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="730" y="192" width="274" height="68" rx="10" fill="#131A23" stroke="#D29922" stroke-opacity="0.45" stroke-width="1.5"/>
+    <line x1="220" y1="226" x2="247" y2="226" stroke="#D29922" stroke-width="2" marker-end="url(#s-arrow-amber)"/>
+    <line x1="460" y1="226" x2="487" y2="226" stroke="#D29922" stroke-width="2" marker-end="url(#s-arrow-amber)"/>
+    <line x1="700" y1="226" x2="727" y2="226" stroke="#D29922" stroke-width="2" marker-end="url(#s-arrow-amber)"/>
+  </g>
+
+  <!-- ================= LANE 3 : edge tpu ================= -->
+  <g>
+    <rect x="36" y="274" width="182" height="68" rx="10" fill="#131A23" stroke="#3FB950" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="250" y="274" width="208" height="68" rx="10" fill="#131A23" stroke="#3FB950" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="490" y="274" width="208" height="68" rx="10" fill="#131A23" stroke="#3FB950" stroke-opacity="0.45" stroke-width="1.5"/>
+    <rect x="730" y="274" width="274" height="68" rx="10" fill="#0F2417" stroke="#3FB950" stroke-opacity="0.8" stroke-width="1.5"/>
+    <line x1="220" y1="308" x2="247" y2="308" stroke="#3FB950" stroke-width="2" marker-end="url(#s-arrow-green)"/>
+    <line x1="460" y1="308" x2="487" y2="308" stroke="#3FB950" stroke-width="2" marker-end="url(#s-arrow-green)"/>
+    <line x1="700" y1="308" x2="727" y2="308" stroke="#3FB950" stroke-width="2" marker-end="url(#s-arrow-green)"/>
+  </g>
+
+  <!-- ================= LANE 4 : microphone (locked) ================= -->
+  <g>
+    <rect x="36" y="356" width="182" height="68" rx="10" fill="#131A23" stroke="#F85149" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="250" y="356" width="208" height="68" rx="10" fill="#131A23" stroke="#F85149" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="490" y="356" width="208" height="68" rx="10" fill="#131A23" stroke="#F85149" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="730" y="356" width="274" height="68" rx="10" fill="#2A1416" stroke="#F85149" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <line x1="220" y1="390" x2="247" y2="390" stroke="#F85149" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#s-arrow-red)"/>
+    <line x1="460" y1="390" x2="487" y2="390" stroke="#F85149" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#s-arrow-red)"/>
+    <line x1="700" y1="390" x2="727" y2="390" stroke="#F85149" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#s-arrow-red)"/>
+  </g>
+
+  <!-- ================= TEXT ================= -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#E6EDF3">
+    <text x="54" y="139">Smart Camera</text>
+    <text x="268" y="139">RTSP over PoE</text>
+    <text x="508" y="139">ffmpeg to v4l2loopback</text>
+    <text x="748" y="139">Chromium, Google Meet</text>
+
+    <text x="54" y="221">Smart Audio Bar</text>
+    <text x="268" y="221">USB-C, UAC 1.0</text>
+    <text x="508" y="221">ALSA card Viking</text>
+    <text x="748" y="221">Chromium, Google Meet</text>
+
+    <text x="54" y="303">2 &#215; Coral Edge TPU</text>
+    <text x="268" y="303">gasket + apex, DKMS</text>
+    <text x="508" y="303">libedgetpu + tflite</text>
+    <text x="748" y="303" fill="#3FB950">296 images / s</text>
+
+    <text x="54" y="385" fill="#C6D2DE">8-microphone array</text>
+    <text x="268" y="385" fill="#C6D2DE">undocumented Ethernet</text>
+    <text x="508" y="385" fill="#C6D2DE">updater API only</text>
+    <text x="748" y="385" fill="#F85149">still locked</text>
+  </g>
+
+  <g font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8B98A8">
+    <text x="54" y="159">Huddly &#183; PoE port 12</text>
+    <text x="268" y="159">main-video?width=1920</text>
+    <text x="508" y="159">exposes /dev/video0</text>
+    <text x="748" y="159">sees an ordinary webcam</text>
+
+    <text x="54" y="241">Inventec &#183; 100 W port</text>
+    <text x="268" y="241">18d1:8004 Viking</text>
+    <text x="508" y="241">PCM at 100 %, 20 W amp</text>
+    <text x="748" y="241">sees a speaker</text>
+
+    <text x="54" y="323">M.2 dual module, 8 TOPS</text>
+    <text x="268" y="323">patch for kernel 6.12</text>
+    <text x="508" y="323">delegate loaded, verified</text>
+    <text x="748" y="323" fill="#3FB950">3.38 ms per inference</text>
+
+    <text x="54" y="405">beamforming, AEC, ANC</text>
+    <text x="268" y="405">RTSP 554 &#183; gRPC 11000</text>
+    <text x="508" y="405">loonix.embedded.updater</text>
+    <text x="748" y="405" fill="#F85149">no public protocol</text>
+  </g>
+</svg>

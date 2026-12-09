@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="Google Meet Series One, Compute System ENDEAVOUR">
+  <title>Google Meet Series One - Compute System ENDEAVOUR</title>
+  <defs>
+    <pattern id="h-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.6" cy="1.6" r="1.6" fill="#1B2530"/>
+    </pattern>
+    <linearGradient id="h-title" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0%" stop-color="#3FB950"/>
+      <stop offset="52%" stop-color="#39C5CF"/>
+      <stop offset="100%" stop-color="#58A6FF"/>
+    </linearGradient>
+    <radialGradient id="h-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#3FB950" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#3FB950" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="h-rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3FB950" stop-opacity="0.85"/>
+      <stop offset="60%" stop-color="#39C5CF" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#58A6FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="360" rx="18" fill="#0B0F14"/>
+  <rect width="1280" height="360" rx="18" fill="url(#h-dots)"/>
+  <ellipse cx="300" cy="150" rx="420" ry="230" fill="url(#h-glow)"/>
+
+  <!-- left: identity -->
+  <text x="64" y="88" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="15" letter-spacing="3.4" fill="#6E7F91">GOOGLE MEET SERIES ONE · LENOVO</text>
+
+  <text x="64" y="180" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="86" font-weight="700" letter-spacing="-1" fill="url(#h-title)">ENDEAVOUR</text>
+
+  <text x="64" y="222" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="21" fill="#C6D2DE">Compute System <tspan fill="#3FB950">ENDEAVOUR-HMDJ</tspan></text>
+
+  <rect x="64" y="252" width="560" height="2" fill="url(#h-rule)"/>
+
+  <!-- stats -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif">
+    <text x="64" y="292" font-size="19" font-weight="600" fill="#E6EDF3">i7-8550U</text>
+    <text x="64" y="314" font-size="13" fill="#6E7F91">4C / 8T · 15 W</text>
+
+    <text x="228" y="292" font-size="19" font-weight="600" fill="#E6EDF3">5 × GbE</text>
+    <text x="228" y="314" font-size="13" fill="#6E7F91">1 uplink + 4 PoE</text>
+
+    <text x="404" y="292" font-size="19" font-weight="600" fill="#E6EDF3">2 × Edge TPU</text>
+    <text x="404" y="314" font-size="13" fill="#6E7F91">8 TOPS · 296 img/s</text>
+
+    <text x="586" y="292" font-size="19" font-weight="600" fill="#E6EDF3">Debian 13</text>
+    <text x="586" y="314" font-size="13" fill="#6E7F91">coreboot + edk2</text>
+  </g>
+
+  <!-- right: rear I/O panel -->
+  <g>
+    <rect x="736" y="96" width="480" height="216" rx="14" fill="#131A23" stroke="#232D3A" stroke-width="1.5"/>
+    <rect x="739" y="128" width="3" height="152" rx="1.5" fill="#3FB950" opacity="0.6"/>
+
+    <text x="764" y="130" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="2.2" fill="#6E7F91">REAR I/O</text>
+
+    <!-- RJ45 x5 -->
+    <g>
+      <g transform="translate(764,148)">
+        <rect width="38" height="34" rx="3" fill="#0B0F14" stroke="#2E3A4A" stroke-width="1.4"/>
+        <rect x="11" y="6" width="16" height="11" rx="1.5" fill="#1B2530"/>
+        <rect y="-4" width="38" height="3" rx="1.5" fill="#58A6FF"/>
+      </g>
+      <g transform="translate(830,148)">
+        <rect width="38" height="34" rx="3" fill="#0B0F14" stroke="#2E3A4A" stroke-width="1.4"/>
+        <rect x="11" y="6" width="16" height="11" rx="1.5" fill="#1B2530"/>
+        <rect y="-4" width="38" height="3" rx="1.5" fill="#3FB950"/>
+      </g>
+      <g transform="translate(896,148)">
+        <rect width="38" height="34" rx="3" fill="#0B0F14" stroke="#2E3A4A" stroke-width="1.4"/>
+        <rect x="11" y="6" width="16" height="11" rx="1.5" fill="#1B2530"/>
+        <rect y="-4" width="38" height="3" rx="1.5" fill="#39C5CF"/>
+      </g>
+      <g transform="translate(962,148)">
+        <rect width="38" height="34" rx="3" fill="#0B0F14" stroke="#2E3A4A" stroke-width="1.4"/>
+        <rect x="11" y="6" width="16" height="11" rx="1.5" fill="#1B2530"/>
+        <rect y="-4" width="38" height="3" rx="1.5" fill="#4A5867"/>
+      </g>
+      <g transform="translate(1028,148)">
+        <rect width="38" height="34" rx="3" fill="#0B0F14" stroke="#2E3A4A" stroke-width="1.4"/>
+        <rect x="11" y="6" width="16" height="11" rx="1.5" fill="#1B2530"/>
+        <rect y="-4" width="38" height="3" rx="1.5" fill="#D29922"/>
+      </g>
+    </g>
+
+    <!-- DC jack -->
+    <circle cx="1102" cy="165" r="15" fill="#0B0F14" stroke="#2E3A4A" stroke-width="1.4"/>
+    <circle cx="1102" cy="165" r="5" fill="#1B2530"/>
+
+    <!-- HDMI -->
+    <rect x="1142" y="152" width="46" height="26" rx="3" fill="#0B0F14" stroke="#2E3A4A" stroke-width="1.4"/>
+    <rect x="1148" y="160" width="34" height="10" rx="1.5" fill="#1B2530"/>
+
+    <!-- labels -->
+    <g font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8B98A8" text-anchor="middle">
+      <text x="783" y="206">9</text>
+      <text x="849" y="206">11</text>
+      <text x="915" y="206">12</text>
+      <text x="981" y="206">13</text>
+      <text x="1047" y="206">14</text>
+      <text x="1165" y="206">HDMI</text>
+    </g>
+    <g font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace" font-size="11" text-anchor="middle">
+      <text x="783" y="224" fill="#58A6FF">up</text>
+      <text x="849" y="224" fill="#3FB950">15W</text>
+      <text x="915" y="224" fill="#39C5CF">cam</text>
+      <text x="981" y="224" fill="#4A5867">free</text>
+      <text x="1047" y="224" fill="#D29922">100W</text>
+      <text x="1102" y="206" fill="#8B98A8">DC</text>
+      <text x="1102" y="224" fill="#6E7F91">19V</text>
+    </g>
+
+    <rect x="764" y="248" width="424" height="1" fill="#232D3A"/>
+
+    <text x="764" y="274" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#8B98A8">Port numbers from the Lenovo HMM.</text>
+    <text x="764" y="294" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#8B98A8">The audio bar only boots on the 100 W port.</text>
+  </g>
+</svg>
