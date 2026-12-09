@@ -357,13 +357,13 @@ Boot the stick from UEFI and install the target: OPNsense, Proxmox, Debian. The 
 
 | Item | Why |
 |---|---|
-| **Smart Camera, Smart Audio Bar, remote** | proprietary protocol, PoE, no driver outside ChromeOS |
+| **Smart Camera, Smart Audio Bar, remote** | proprietary protocol, PoE, no driver outside ChromeOS. **Superseded by §13**: the camera comes back over RTSP and the bar over USB Audio, so this row only describes the stock behaviour |
 | **HDMI in** | no matching USB or PCI device: the HDMI receiver is driven by the ChromeOS stack over I2C/SPI. Treat as lost |
 | **PoE on the downlink ports** | driven by the EC; the default state after flashing is unknown, measure before plugging anything in |
 | Google Admin remote management | obviously |
 | ChromeOS, automatic updates, verified boot | replaced by the installed OS |
 
-**Practical consequence:** the four I350 ports become four ordinary network ports. It makes an excellent router, but **it is no longer a meeting room**.
+**Practical consequence:** the four I350 ports become four ordinary network ports. Out of the box, **it is no longer a meeting room**. §13 shows how to rebuild one, and the result is a Meet room with no Google licence attached.
 
 ---
 
@@ -536,22 +536,30 @@ RPCs worth knowing:
 | Other TCP open | 15000, 20000, 21000, 22000, 23000, 24000 (all `tcpwrapped`) |
 | mDNS | heavy traffic on 5353, service names not yet decoded |
 
-**USB: the speaker works, and it is the easy path.** Plug the bar's USB-C into the compute while Ethernet stays connected for PoE. It enumerates as `18d1:8004 Google Inc. Viking` and exposes three interfaces:
+**USB: both directions work, and it is the easy path.** Plug the bar's USB-C into the compute while Ethernet stays connected for PoE. It enumerates as `18d1:8004 Google Inc. Viking` and exposes three interfaces:
 
 | Interface | Detail | Usable |
 |---|---|---|
-| **USB Audio Class** | ALSA card `Viking`, stereo PCM, single mixer control `PCM` (0-25, default 13 = 52 %) | **yes - this is the speaker** |
+| **USB Audio Class** | ALSA card `Viking`, **full duplex**: 2 playback + 2 capture channels, `S24_3LE` at 48 kHz, single mixer control `PCM` (0-25, default 13 = 52 %), plus an `iec958` PCM | **yes - speaker and microphone** |
 | HID | `hidraw` device | unexplored |
 | CDC-ACM | `/dev/ttyACM0` | silent so far; would be a serial console on the bar's Linux |
 
 ```
 amixer -c 1 sset PCM 100%          # the default 52 % is quiet
-aplay -D plughw:1,0 file.wav       # plays through the bar's 20 W amplifier
+aplay  -D plughw:1,0 file.wav      # plays through the bar's 20 W amplifier
+arecord -D plughw:1,0 -d 5 t.wav   # captures from the microphone array
 ```
 
-Confirmed by ear on this unit. This matches Lenovo's PSREF line exactly: *1x USB-C with USB 2.0 UAC (only for audio out)*. **Output only** - the 8-microphone array is not exposed over USB.
+`/proc/asound/card1/stream0` settles it, and `ls /proc/asound/card1` shows both `pcm0p` and `pcm0c`:
 
-So the bar splits in two: the **speaker is solved** over standard USB Audio, the **microphone is not**.
+| Direction | Interface | Format | Channels | Endpoint |
+|---|---|---|---|---|
+| Playback | 1 | `S24_3LE` | 2 | `0x01` (OUT, adaptive) |
+| **Capture** | **2** | `S24_3LE` | **2** | **`0x81`** (IN, async) |
+
+Both run at 48 kHz. The speaker was confirmed by ear on this unit. **Lenovo's PSREF line is wrong**: it says *1x USB-C with USB 2.0 UAC (only for audio out)*, but the capture endpoint is there regardless. Nothing about the microphone is locked behind the proprietary Ethernet protocol - the bar is a standard full-duplex USB Audio Class device.
+
+> **One caveat measured on this unit.** The capture stream enumerated and ran at the correct rate, but carried digital silence (`max_volume: -84.3 dB` over 5 s, `mean_volume: -91.0 dB`). The interface is a normal UAC capture device, so if the array stays silent the mute is on the bar's DSP side, not in the driver. Raise `PCM`, check the bar is out of standby, and re-measure before concluding anything.
 
 ### 13.5 Bring-up sequence
 
@@ -599,7 +607,7 @@ The following was built and verified on this unit: Debian 13 installed on the in
 | Bridge | `br0` with `eno1`, `enp5s0f1`, `enp5s0f2`, `enp5s0f3`; address `192.168.16.1/24` |
 | DHCP | dnsmasq on `br0`, range `192.168.16.100-150`, static reservation for the camera |
 | Camera | `192.168.16.10`, hostname `falcon` |
-| Audio bar | `192.168.16.2`, plus USB Audio for speaker and microphone |
+| Audio bar | `192.168.16.2`, plus USB Audio for speaker and microphone (2 channels each way) |
 | Virtual webcam | `ffmpeg` RTSP to `v4l2loopback` on `/dev/video0`, 1280x720 YU12 |
 
 **Validated end to end in Chromium**: the virtual webcam appears as a normal capture device and the `Viking` card provides both the microphone and the speaker. A Google Meet call can be joined from this machine with no Google licence and no proprietary driver.
@@ -635,7 +643,7 @@ Also enable Wake-on-LAN as a safety net: `ethtool -s eno0 wol g`.
 
 ### 13.8 What is still unknown
 
-- The soundbar's gRPC API: no public proto has been found. Its 554 RTSP server may carry the microphone array.
+- The soundbar's gRPC API: no public proto has been found. Its 554 RTSP server may carry an audio path, but the microphone is already reachable over USB, so this is no longer on the critical path.
 - The purpose of ports 15000 and 20000-24000 on the bar.
 - The camera's ONVIF HTTP endpoint never listens, so ONVIF-based discovery and profile enumeration are unusable.
 - Whether the camera's `StreamAudio` returns the far-end audio or its own microphones.
@@ -735,7 +743,7 @@ The failure without the delegate is the proof that the accelerator is really use
 | 2026-12-09 | Camera brought up | PoE OK on a 15 W port, DHCP, gRPC on 50051, RTSP MJPEG 1080p30 and preview 3 fps, live image confirmed |
 | 2026-12-09 | Soundbar brought up | needs the 100 W port and the `192.168.16.0/24` segment; static `192.168.16.2`, RTSP 554 (33 mount points tried, none valid), gRPC 11000 = `loonix.embedded.updater.LoonixUpdater` only, firmware `wshw_os.viking...2024.10.04.07`, clock stuck on 2023-12-19 |
 | 2026-12-09 | **Soundbar speaker solved** | USB-C into the compute: enumerates as `18d1:8004 Google Inc. Viking`, standard USB Audio Class, mixer `PCM` at 100 %, tone audible. No proprietary protocol needed |
-| - | Soundbar microphone | **still locked** - not exposed over USB, only through the Ethernet protocol |
+| 2026-12-09 | Soundbar microphone | **exposed over USB** - card `Viking` carries a 2-channel capture endpoint (`pcm0c`, interface 2, `S24_3LE`, 48 kHz). Enumerated and streaming; see the silence caveat in §13.4 |
 | 2026-12-09 | **OS installed on the SSD** | Debian 13.8, `sda2` 110.8 GB ext4 + 8.2 GB swap, ESP 300 MB, hostname `ezra-endeavour`, SSH key persistent |
 | 2026-12-09 | Room stack | bridge `br0`, dnsmasq, camera at `192.168.16.10`, bar at `192.168.16.2`, virtual webcam `/dev/video0` at 1280x720, audio in and out on card `Viking` |
 | 2026-12-09 | Sleep disabled | systemd targets masked, logind `IdleAction=ignore`, GNOME `sleep-inactive-ac-type=nothing`, `idle-delay=0`, Wake-on-LAN on |

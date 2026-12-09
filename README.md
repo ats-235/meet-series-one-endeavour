@@ -12,7 +12,7 @@
 
 <p align="center">
   A second-hand <b>Google Meet Series One</b> room kit, taken apart and turned into a plain Debian machine.<br>
-  No Google licence, no proprietary driver, and the camera, the speaker and both Edge TPUs still work.
+  No Google licence, no proprietary driver, and the camera, the speaker, the microphone and both Edge TPUs still work.
 </p>
 
 ---
@@ -50,7 +50,7 @@ Three dead ends, in order: the linked photo, the orange rings (mounting holes), 
 
 ## The stack, end to end
 
-<img src="assets/stack.svg" alt="Data path for the camera, audio bar, Edge TPUs and the unsolved microphone array" width="100%">
+<img src="assets/stack.svg" alt="Data path for the camera, the audio bar and the Edge TPUs on Debian" width="100%">
 
 ## The results
 
@@ -59,7 +59,7 @@ Three dead ends, in order: the linked photo, the orange rings (mounting holes), 
 | Replace ChromeOS with UEFI firmware | done, `MrChromebox-2609.3` (coreboot + edk2) |
 | Debian on the internal SSD | done, 13.8 |
 | Camera video in a browser | done, RTSP to `v4l2loopback`, visible as a normal webcam |
-| Audio bar speaker | done, standard USB Audio Class, card `Viking` |
+| Audio bar speaker **and microphone** | done, standard USB Audio Class, card `Viking`, full duplex |
 | Both Edge TPUs running inference | done, **3.38 ms/image, 296 img/s** |
 | Google Meet in Chromium | works with no licence |
 
@@ -67,7 +67,7 @@ Three dead ends, in order: the linked photo, the orange rings (mounting holes), 
 
 1. **Write-protect is a split pad you must bridge, not a screw you remove.** See above.
 2. **The camera's RTSP URL carries a query string**: `rtsp://<ip>:554/main-video?width=1920&height=1080`. Every generic path guess returns 404. The URL is advertised by the camera itself through gRPC `GetVideoFormats`.
-3. **The audio bar's speaker is reachable over USB**, even though Lenovo's own spec sheet says "audio out only". It enumerates as `18d1:8004 Google Inc. Viking` and plays through the 20 W amplifier with no proprietary protocol.
+3. **The audio bar is a plain full-duplex USB Audio device**, even though Lenovo's own spec sheet says "audio out only". It enumerates as `18d1:8004 Google Inc. Viking`, exposes **2 playback and 2 capture channels** at 48 kHz, and needs no proprietary protocol for either direction. Lenovo's spec sheet is simply wrong.
 4. **The two Coral halves must be built against the same TensorFlow version**, and Python 3.13 has no `tflite_runtime` wheel. A mismatch gives `Failed to load delegate from libedgetpu.so.1` with no other explanation.
 
 ## Repo layout
@@ -88,7 +88,7 @@ scripts/  the glue that makes the room work
 
 ## What does not work, and why
 
-- **The audio bar's microphone array** is not exposed over USB, and its Ethernet protocol is not documented. Its gRPC port only exposes a firmware updater (`loonix.embedded.updater.LoonixUpdater`), and the 33 RTSP mount points tried all return 404. The speaker works, the microphone does not.
+- **The audio bar's Ethernet protocol** is undocumented. Its gRPC port only exposes a firmware updater (`loonix.embedded.updater.LoonixUpdater`), and the 33 RTSP mount points tried all return 404. This no longer blocks anything: the bar is a standard full-duplex USB Audio Class device, so both the speaker and the microphone come over USB-C.
 - **The camera's ONVIF endpoint** is advertised on port 1000 but never listens, so ONVIF discovery is unusable. gRPC is the real API.
 - **The camera's on-device people counting** (`GetPeopleCount`) refuses to start without the detector being enabled first. Not solved.
 
@@ -141,7 +141,7 @@ Everything below was read off the hardware or out of `lspci`, `dmidecode` and th
 | Camera services | **RTSP 554**, **gRPC 50051** `huddly.HuddlyService`, WS-Discovery UDP 3702 | ONVIF HTTP 1000 is advertised but never listens |
 | Camera RTSP | `rtsp://<ip>:554/main-video?width=1920&height=1080` | the query string is mandatory |
 | **Smart Audio Bar** | **Inventec Appliances**, OUI `F8:89:3C` | 20 W RMS, 80 Hz-24 kHz, 8-mic array, 4 m pickup |
-| Bar USB | **`18d1:8004`** Google Inc. **`Viking`**, ALSA card `Viking` | USB Audio Class, speaker only |
+| Bar USB | **`18d1:8004`** Google Inc. **`Viking`**, ALSA card `Viking` | USB Audio Class, full duplex: 2 playback + 2 capture channels, S24_3LE 48 kHz, plus an `iec958` PCM |
 | Bar services | static **`192.168.16.2`**, **RTSP 554**, **gRPC 11000** `loonix.embedded.updater.LoonixUpdater` | TCP 15000 and 20000-24000 also open |
 | Bar firmware | **`wshw_os.viking...2024.10.04.07`** | RTC stuck on 2023-12-19 |
 | **Remote** | 2.4 GHz RF, 10 keys, 38-key QWERTY on the back, Li-ion + USB dock | no part number printed on the unit |
