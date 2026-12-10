@@ -73,9 +73,10 @@ Three dead ends, in order: the linked photo, the orange rings (mounting holes), 
 ## Repo layout
 
 ```
-assets/   the diagrams in this README, as editable SVG
-docs/     the full write-up, 750 lines, measurements included
-scripts/  the glue that makes the room work
+assets/         the diagrams in this README, as editable SVG
+assets/photos/  42 teardown photos, serials and barcodes mosaicked
+docs/           the full write-up, 750 lines, measurements included
+scripts/        the glue that makes the room work
 ```
 
 | Script | Role |

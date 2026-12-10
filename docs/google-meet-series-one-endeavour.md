@@ -146,6 +146,13 @@ This cost the most time, and the published documentation is misleading. Three tr
 - **ML1220 rechargeable** coin cell: never replace it with a CR2032. The board charges it, and a non-rechargeable cell will overheat.
 - Fan and heat pipe are sized for 15 W: silent at idle, audible under sustained load.
 
+**Photographs.** [`assets/photos`](../assets/photos) carries 42 frames in teardown
+order. The board itself is [`10-mainboard-overview`](../assets/photos/10-mainboard-overview.jpeg)
+through [`19-board-detail-mounting`](../assets/photos/19-board-detail-mounting.jpeg):
+DIMM and SSD, the Sunon fan and heat pipe, the Transcend SO-DIMM label, the
+Delta PSU label. Serial, FRU and barcode labels are mosaicked - see the
+redaction note in that directory.
+
 ---
 
 ## 4. The kit and what it can do
@@ -447,7 +454,7 @@ Two consequences for anyone rebuilding this:
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| **Bricking during Full ROM flash** | high | the SPI chip is **WSON-8** on this generation and **cannot be clipped**. You need a **WSON-8 probe** + CH341A + 1.8 V adapter. **Buy the probe before flashing** |
+| **Bricking during Full ROM flash** | high | the SPI chip is **WSON-8** on this generation and **cannot be clipped**. Recovery needs a **WSON-8 pogo probe** + CH341A. Note the part is the **3 V** `JV` variant - the 1.8 V adapter belongs to the `JW` variant and will not read this chip reliably, see §10.1 |
 | Developer mode refused | medium | `block_devmode=0` on this unit, so not blocked. On a managed unit the fallback is the pad plus an external programmer |
 | Losing the stock firmware | high | the backup from §7.5, **on a USB stick, off the machine** |
 | Losing the kit peripherals | certain | that is the price, accept it before starting |
@@ -455,6 +462,38 @@ Two consequences for anyone rebuilding this:
 | ML1220 replaced by a CR2032 | **danger** | the board charges the cell. A CR2032 is not rechargeable |
 
 **Do not** disable software write-protect manually (`flashrom --wp-disable`). The MrChromebox script handles it, and doing it by hand is a known path to a brick.
+
+### 10.1 SPI extraction: assessed, not needed
+
+An external programmer (CH341A, SOP8 clip, 1.8 V converters, SOP8-to-DIP8
+adapters) was acquired for this build. It is **not part of the procedure**, for
+three reasons.
+
+1. **The package cannot be clipped.** `W25Q128JV` is **WSON-8**: no legs, pads
+   under the body. A SOIC/SOP8 clip has nothing to grip. Reaching it means a
+   WSON-8 pogo probe, or hot-air removal and a replacement chip.
+2. **It would reproduce a file we already have.** The 16 MB image was captured
+   through the internal programmer (§7.5) with write-protect bridged, hash
+   verified on both sides and stored off-device. An external read returns the
+   same bytes through a worse path.
+3. **The risk window has closed.** The Full ROM flash completed and the machine
+   boots Debian. External programming is brick insurance for a flash that
+   already succeeded.
+
+**Voltage trap.** `W25Q128JV` is the **3 V** family (2.7-3.6 V). The 1.8 V part
+is `W25Q128JW`. Applying 1.8 V to a `JV` returns unreliable reads, and a corrupt
+dump is easy to mistake for a corrupt chip. Read the marking before connecting
+the converter.
+
+**Where the programmer is still worth having.** Generic `24Cxx` / `25Qxx` work -
+router, GPU and monitor firmware - recurs often enough that the kit pays for
+itself. It is just not a tool this board needs.
+
+**The sound bar is the one place a dump would say something new** - Inventec
+`Viking`, running Linux, with only `LoonixUpdater` gRPC on `:11000` exposed. But
+its main board is shielded, and speaker plus microphone already work over USB-C
+(§13.4), so a dump is archival rather than capability. The cheaper route to the
+same knowledge is to capture `LoonixUpdater` traffic during an update.
 
 ---
 
@@ -598,6 +637,13 @@ RPCs worth knowing:
 | **gRPC** | **11000** (fingerprinted as gRPC by nmap) |
 | Other TCP open | 15000, 20000, 21000, 22000, 23000, 24000 (all `tcpwrapped`) |
 | mDNS | heavy traffic on 5353, service names not yet decoded |
+
+**Teardown.** The bar comes apart into shell, two drivers plus a passive
+radiator, and two boards: the main board under dotted shields, and a separate
+mic/connector board. Photographs
+[`26-soundbar-shell-bottom`](../assets/photos/26-soundbar-shell-bottom.jpeg)
+through [`39-mic-board-label-3`](../assets/photos/39-mic-board-label-3.jpeg).
+The main board is **shielded**, which is why it cannot be probed in place.
 
 **USB: both directions work, and it is the easy path.** Plug the bar's USB-C into the compute while Ethernet stays connected for PoE. It enumerates as `18d1:8004 Google Inc. Viking` and exposes three interfaces:
 
@@ -838,3 +884,5 @@ The failure without the delegate is the proof that the accelerator is really use
 | 2026-12-09 | Sleep disabled | systemd targets masked, logind `IdleAction=ignore`, GNOME `sleep-inactive-ac-type=nothing`, `idle-delay=0`, Wake-on-LAN on |
 | 2026-12-09 | **Room stack validated** | Chromium sees `/dev/video10` as a capture device and the `Viking` card as microphone + speaker |
 | 2026-12-09 | **Coral TPUs operational** | `gasket`+`apex` built (one-line patch for 6.12), DKMS registered, `libedgetpu` 16.0tf2.17.1, `tflite_runtime` 2.17.1 on Python 3.12 via uv, **3.38 ms/inference, 296 img/s** |
+| 2026-12-10 | **Hardware photos** | 42 teardown photos added under `assets/photos`, serials, FRU numbers, MACs and every decodable barcode mosaicked; verified by re-running OCR and a barcode decoder over the redacted files |
+| 2026-12-10 | SPI extraction assessed | **not needed** - WSON-8 cannot be clipped, the 16 MB image already exists from the internal programmer, and the flash already succeeded. See §10.1 |
