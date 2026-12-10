@@ -353,17 +353,62 @@ Boot the stick from UEFI and install the target: OPNsense, Proxmox, Debian. The 
 | **2 x Coral Edge TPU** | usable through the `gasket`/`apex` driver (`drivers/staging` in mainline) and `libedgetpu` |
 | Cooling | firmware-controlled, no overheating observed |
 
-### 8.2 What is lost
+### 8.2 What is lost, and what comes back
 
-| Item | Why |
+The stock firmware hides five peripherals and functions behind ChromeOS. Measured on this unit, four of them come back once Linux runs. The fifth, the remote, is untested. Two more are gone for good, and they are not hardware.
+
+| Item | Behind the lock | After flashing |
+|---|---|---|
+| **Smart Camera** | proprietary protocol over PoE | **back** - RTSP + gRPC on the peripheral segment, §13.3 |
+| **Smart Audio Bar** | proprietary protocol over PoE | **back** - full-duplex USB Audio, speaker and microphone, §13.4 |
+| **HDMI in** | not PCI, not I2C: a USB device that only powers up once a source is plugged in | **back** - standard UVC video + UAC audio, no driver to write, see below |
+| **PoE on the four downlinks** | driven by the EC | **works** - 15 W on ports 11-13, 100 W on port 14; camera and bar both powered and answering on `192.168.16.0/24` |
+| **Remote** | 2.4 GHz RF, paired by the Google stack | not tested |
+| Google Admin remote management | - | **lost**, permanently |
+| ChromeOS updates, verified boot | - | **lost**, replaced by the installed OS |
+
+#### HDMI in is a USB capture device, not an I2C one
+
+An earlier version of this document said HDMI in was "driven by the ChromeOS stack over I2C/SPI" and should be treated as lost. That was wrong, and the error came from conflating two unrelated chips.
+
+The two **Chrontel `CH7322`** devices on `I2C3` (`\_SB.PCI0.I2C3`, addresses `0x75` and `0x76`, interrupts on GPIO `0x12` and `0x14`) are **CEC controllers only**. Chrontel's own datasheet lists input CEC, output CEC, no audio interface, no video interface. Mainline's `ch7322` driver agrees, and carries a DMI table for this exact board:
+
+```c
+static struct ch7322_conn_match google_endeavour[] = {
+    { "i2c-PRP0001:00", "0000:00:02.0", "Port B" },
+    { "i2c-PRP0001:01", "0000:00:02.0", "Port C" },
+};
+```
+
+Port B and Port C are the iGPU's two HDMI **outputs**. The CEC chips exist so the box can power the room's displays; they have nothing to do with capture.
+
+The input is a separate USB bridge, declared by the ACPI on the xHCI root hub next to the ordinary Type-A and Type-C ports:
+
+| ACPI node | Name |
 |---|---|
-| **Smart Camera, Smart Audio Bar, remote** | proprietary protocol, PoE, no driver outside ChromeOS. **Superseded by §13**: the camera comes back over RTSP and the bar over USB Audio, so this row only describes the stock behaviour |
-| **HDMI in** | no matching USB or PCI device: the HDMI receiver is driven by the ChromeOS stack over I2C/SPI. Treat as lost |
-| **PoE on the downlink ports** | driven by the EC; the default state after flashing is unknown, measure before plugging anything in |
-| Google Admin remote management | obviously |
-| ChromeOS, automatic updates, verified boot | replaced by the installed OS |
+| `\_SB.PCI0.XHCI.RHUB.SS02` | `USB3 HDMI Video In` |
+| `\_SB.PCI0.XHCI.RHUB.HS02` | `USB2 HDMI In` |
+| `\_SB.PCI0.XHCI.RHUB.HS06` | `USB2 HDMI Audio In` |
 
-**Practical consequence:** the four I350 ports become four ordinary network ports. Out of the box, **it is no longer a meeting room**. §13 shows how to rebuild one, and the result is a Meet room with no Google licence attached.
+Plug a source in and it enumerates by itself, with nothing installed and nothing configured:
+
+```
+usb 2-2: 18d1:501e  Plankton Captured HDMI Video  -> uvcvideo      -> /dev/video1
+usb 1-6: 18d1:5021  Plankton Captured HDMI Audio  -> snd-usb-audio -> card 2
+```
+
+| Item | Value |
+|---|---|
+| Video | `18d1:501e`, UVC 1.00, `/dev/video1` + `/dev/video2` + `/dev/media0` |
+| Formats | `YUYV` 1920x1080 at 60 / 50 / 30, 1280x720 at 60 |
+| Audio | `18d1:5021`, C-Media, ALSA card 2, capture on, volume 28/28 |
+| Drivers | none to install: `uvcvideo` and `snd-usb-audio` bind automatically |
+| Power | drawn from the HDMI cable's +5 V, so the bridge is invisible until a source is connected |
+| HID interface | consumer volume/mute only, no vendor control channel to unlock |
+
+**Status on this unit.** The bridge enumerates, binds, and exposes the nodes above. But no frames and no audio were delivered, and the connected source never saw a display. Since the +5 V pair is demonstrably good, the fault is in the cable's DDC or TMDS pairs or in the source, not in the compute. **Capture over this bridge is therefore unverified - only the enumeration is.**
+
+**Practical consequence:** the four I350 ports become four ordinary network ports, and the room's own peripherals run on them. Out of the box, **it is no longer a meeting room**. §13 shows how to rebuild one, and the result is a Meet room with no Google licence attached.
 
 ---
 
