@@ -5,3 +5,9 @@
 *.whl
 __pycache__/
 .venv/
+
+# local scratch (photo conversion, OCR, redaction passes)
+.work/
+
+# macOS
+.DS_Store

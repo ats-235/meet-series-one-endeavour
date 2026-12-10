@@ -6,7 +6,7 @@ Technical documentation, hardware measurements and write-protect procedure for t
 **Date:** 2026-12-09
 **Status:** complete. Firmware replaced, Debian installed on the internal SSD, camera and audio bar working, both Edge TPUs running inference.
 
-> **Scope.** This document covers a second-hand unit bought without a Google licence. It records what the hardware actually is, what it can do in its intended role, and how to take it over as an ordinary x86 machine. No passwords, MAC addresses or LAN addresses are included.
+> **Scope.** This document covers a second-hand unit bought without a Google licence. It records what the hardware actually is, what it can do in its intended role, and how to take it over as an ordinary x86 machine. No passwords, MAC addresses, device serial numbers or LAN addresses are included; serial and barcode labels are mosaicked in the photographs too.
 
 ---
 
@@ -552,7 +552,7 @@ The `192.168.16.0/24` segment is the single most important thing to reproduce: t
 |---|---|
 | OUI | `90:E2:FC:9` **Huddly AS** |
 | Name (ONVIF) | `Smart Camera - Series One` |
-| Serial | `AAC0SG73` |
+| Serial | withheld - mosaicked in [`02-smart-camera-bottom-label`](../assets/photos/02-smart-camera-bottom-label.jpeg) |
 | DHCP vendor class | `Huddly Smart Camera` |
 | DHCP hostname | **`falcon`** |
 | ONVIF discovery | WS-Discovery on **UDP 3702**, advertises `http://<ip>:1000/onvif/device_service` |

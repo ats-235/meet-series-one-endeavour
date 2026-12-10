@@ -138,7 +138,7 @@ Everything below was read off the hardware or out of `lspci`, `dmidecode` and th
 | Peripheral | Identifier | Notes |
 |---|---|---|
 | **Smart Camera** | model **`GHF10L`**, **Huddly AS**, OUI `90:E2:FC` | 12 MP 1/2.3", 1080p30, f/2.8, 120 degree HFOV |
-| Camera identity | ONVIF name **`Smart Camera - Series One`**, serial **`AAC0SG73`**, DHCP hostname **`falcon`**, vendor class `Huddly Smart Camera` | |
+| Camera identity | ONVIF name **`Smart Camera - Series One`**, DHCP hostname **`falcon`**, vendor class `Huddly Smart Camera` | serial withheld, see [`assets/photos`](assets/photos) |
 | Camera services | **RTSP 554**, **gRPC 50051** `huddly.HuddlyService`, WS-Discovery UDP 3702 | ONVIF HTTP 1000 is advertised but never listens |
 | Camera RTSP | `rtsp://<ip>:554/main-video?width=1920&height=1080` | the query string is mandatory |
 | **Smart Audio Bar** | **Inventec Appliances**, OUI `F8:89:3C` | 20 W RMS, 80 Hz-24 kHz, 8-mic array, 4 m pickup |
