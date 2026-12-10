@@ -421,7 +421,8 @@ Each reset drops HPD, so the source loses the display. That is exactly the "the 
 
 Two consequences for anyone rebuilding this:
 
-- HDMI in needs an **always-on consumer** on `/dev/video0`, otherwise the source never keeps the display. A plain `v4l2-ctl --stream-mmap` is enough.
+- HDMI in needs an **always-on consumer** on `/dev/video0`, otherwise the source never keeps the display. A plain `v4l2-ctl --stream-mmap` is enough. **On this unit the consumer is OBS**, and it works: a V4L2 source bound to `Plankton Captured HDMI Video` keeps the node open and the display stays up indefinitely. The catch is that OBS releases a capture device the moment its source leaves the active scene, so the HDMI-in source has to stay in the live scene (or in the Studio Mode preview) for as long as a source is plugged in. Hide the source and the display drops within seconds.
+- Node map on this unit, worth writing down because the names are unhelpful: `/dev/video0` is the Plankton HDMI video, `/dev/video1` is its metadata node (not a second camera), `/dev/video10` is the `Meet Camera` loopback. OBS lists all three plus a `Meet Camera (video10)` entry.
 - The bridge accepts **uncompressed `YUYV` only**, so that consumer costs real bandwidth. At 1280x720 and the ~8 fps this source negotiated, about 14 MB/s. Do not plan to run it off a slow bus.
 - USB autosuspend must stay off, or the same HPD drop happens on idle. `scripts/50-plankton.rules` pins `power/control=on` for both Plankton functions.
 
