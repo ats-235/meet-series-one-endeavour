@@ -81,7 +81,7 @@ scripts/  the glue that makes the room work
 | Script | Role |
 |---|---|
 | `meet-bridge.sh` | builds `br0` over the four PoE ports, loads `v4l2loopback` |
-| `meet-camera.sh` | `ffmpeg` RTSP to `/dev/video0`, restarted by systemd |
+| `meet-camera.sh` | `ffmpeg` RTSP to `/dev/video10`, restarted by systemd |
 | `mjpeg_server.py` | re-publishes the camera as `multipart/x-mixed-replace` for a browser |
 | `coral-inference-test.py` | minimal Edge TPU inference, proves the delegate is used |
 | `coral-benchmark.py` | latency measurement |

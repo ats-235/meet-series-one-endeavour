@@ -653,7 +653,7 @@ The following was built and verified on this unit: Debian 13 installed on the in
 | DHCP | dnsmasq on `br0`, range `192.168.16.100-150`, static reservation for the camera |
 | Camera | `192.168.16.10`, hostname `falcon` |
 | Audio bar | `192.168.16.2`, plus USB Audio for speaker and microphone (2 channels each way) |
-| Virtual webcam | `ffmpeg` RTSP to `v4l2loopback` on `/dev/video0`, 1280x720 YU12 |
+| Virtual webcam | `ffmpeg` RTSP to `v4l2loopback` on `/dev/video10`, 1280x720 YU12 |
 
 **Validated end to end in Chromium**: the virtual webcam appears as a normal capture device and the `Viking` card provides both the microphone and the speaker. A Google Meet call can be joined from this machine with no Google licence and no proprietary driver.
 
@@ -661,9 +661,35 @@ Persistent units created:
 
 | Unit | Role |
 |---|---|
-| `meet-bridge.service` | builds `br0`, enslaves the four PoE ports, loads `v4l2loopback` |
-| `meet-camera.service` | `ffmpeg` RTSP to `/dev/video0`, `Restart=always` |
+| `meet-bridge.service` | builds `br0`, enslaves the four PoE ports, loads `v4l2loopback` on `/dev/video10` |
+| `meet-camera.service` | `ffmpeg` RTSP to `/dev/video10`, `Restart=always` |
 | `dnsmasq.service` | DHCP for the peripheral segment |
+
+**Two traps that break the room after a reboot.** Both were hit on this unit, both are silent.
+
+1. **A kernel upgrade kills the out-of-tree modules.** `v4l2loopback` and `gasket`/`apex` are DKMS builds. Booting into a kernel whose headers are absent leaves them unbuilt: the virtual webcam simply disappears and the Edge TPUs stop, with no error anywhere except `modprobe` failing. Install the meta-package once and it stops happening:
+
+```
+apt-get install linux-headers-amd64
+# then, after any kernel upgrade
+dkms autoinstall
+```
+
+Do not write `modprobe v4l2loopback ... || true` in a boot script: that turns the failure into a silent one. Let the unit fail so `systemctl status` tells you.
+
+2. **`dnsmasq` must be enabled, not just started.** Started by hand during setup, it does not survive a reboot, and the camera then falls back to an APIPA `169.254.x.x` address while `meet-camera` restart-loops against `192.168.16.10`:
+
+```
+systemctl enable --now dnsmasq
+```
+
+If it already happened, bounce the camera's bridge port to force a fresh DHCP request - the camera only asks at boot, but a link drop makes it ask again:
+
+```
+ip link set enp5s0f1 down; sleep 4; ip link set enp5s0f1 up
+```
+
+**The virtual webcam must be pinned to a fixed number.** The HDMI bridge enumerates as `video0` and `video1` whenever a source is connected, so an unpinned `v4l2loopback` lands on a different node depending on what is plugged in - and `ffmpeg` would then write the camera into the HDMI capture device. `video_nr=10` in `meet-bridge.sh` makes the node deterministic.
 
 **Suspending must be disabled**, otherwise the machine drops off the network after a period of inactivity. Four things to set:
 
@@ -790,7 +816,7 @@ The failure without the delegate is the proof that the accelerator is really use
 | 2026-12-09 | **Soundbar speaker solved** | USB-C into the compute: enumerates as `18d1:8004 Google Inc. Viking`, standard USB Audio Class, mixer `PCM` at 100 %, tone audible. No proprietary protocol needed |
 | 2026-12-09 | Soundbar microphone | **exposed over USB** - card `Viking` carries a 2-channel capture endpoint (`pcm0c`, interface 2, `S24_3LE`, 48 kHz). Enumerated and streaming; see the silence caveat in §13.4 |
 | 2026-12-09 | **OS installed on the SSD** | Debian 13.8, `sda2` 110.8 GB ext4 + 8.2 GB swap, ESP 300 MB, hostname `ezra-endeavour`, SSH key persistent |
-| 2026-12-09 | Room stack | bridge `br0`, dnsmasq, camera at `192.168.16.10`, bar at `192.168.16.2`, virtual webcam `/dev/video0` at 1280x720, audio in and out on card `Viking` |
+| 2026-12-09 | Room stack | bridge `br0`, dnsmasq, camera at `192.168.16.10`, bar at `192.168.16.2`, virtual webcam `/dev/video10` at 1280x720, audio in and out on card `Viking` |
 | 2026-12-09 | Sleep disabled | systemd targets masked, logind `IdleAction=ignore`, GNOME `sleep-inactive-ac-type=nothing`, `idle-delay=0`, Wake-on-LAN on |
-| 2026-12-09 | **Room stack validated** | Chromium sees `/dev/video0` as a capture device and the `Viking` card as microphone + speaker |
+| 2026-12-09 | **Room stack validated** | Chromium sees `/dev/video10` as a capture device and the `Viking` card as microphone + speaker |
 | 2026-12-09 | **Coral TPUs operational** | `gasket`+`apex` built (one-line patch for 6.12), DKMS registered, `libedgetpu` 16.0tf2.17.1, `tflite_runtime` 2.17.1 on Python 3.12 via uv, **3.38 ms/inference, 296 img/s** |
