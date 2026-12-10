@@ -371,7 +371,7 @@ The stock firmware hides five peripherals and functions behind ChromeOS. Measure
 
 An earlier version of this document said HDMI in was "driven by the ChromeOS stack over I2C/SPI" and should be treated as lost. That was wrong, and the error came from conflating two unrelated chips.
 
-The two **Chrontel `CH7322`** devices on `I2C3` (`\_SB.PCI0.I2C3`, addresses `0x75` and `0x76`, interrupts on GPIO `0x12` and `0x14`) are **CEC controllers only**. Chrontel's own datasheet lists input CEC, output CEC, no audio interface, no video interface. Mainline's `ch7322` driver agrees, and carries a DMI table for this exact board:
+The two **Chrontel `CH7322`** devices on `I2C3` (`\_SB.PCI0.I2C3`, ACPI `PRP0001` with `compatible = "chrontel,ch7322"`, addresses `0x75` and `0x76`, interrupts on GPIO `0x12` and `0x14`) are **CEC controllers only**. Chrontel's own datasheet lists input CEC, output CEC, no audio interface, no video interface. Mainline's `ch7322` driver agrees, and carries a DMI table for this exact board:
 
 ```c
 static struct ch7322_conn_match google_endeavour[] = {
