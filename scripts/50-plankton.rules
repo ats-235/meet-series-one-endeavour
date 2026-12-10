@@ -1,0 +1,12 @@
+# Le pont HDMI-in (Plankton) ne doit jamais etre suspendu.
+# L'autosuspend fait tomber le HPD, la source perd l'ecran externe, et le
+# pont re-enumere son USB a chaque fermeture du flux UVC.
+# Installer dans /etc/udev/rules.d/ puis :
+#   udevadm control --reload-rules
+#   udevadm trigger --subsystem-match=usb --attr-match=idVendor=18d1
+
+# 18d1:501e - Plankton Captured HDMI Video (UVC, USB3)
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", ATTR{idProduct}=="501e", ATTR{power/control}="on"
+
+# 18d1:5021 - Plankton Captured HDMI Audio (C-Media, USB2)
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", ATTR{idProduct}=="5021", ATTR{power/control}="on"

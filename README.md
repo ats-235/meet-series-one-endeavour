@@ -85,6 +85,7 @@ scripts/  the glue that makes the room work
 | `mjpeg_server.py` | re-publishes the camera as `multipart/x-mixed-replace` for a browser |
 | `coral-inference-test.py` | minimal Edge TPU inference, proves the delegate is used |
 | `coral-benchmark.py` | latency measurement |
+| `50-plankton.rules` | udev: keeps the HDMI-in bridge out of USB autosuspend, which would drop HPD |
 
 ## What does not work, and why
 
@@ -146,7 +147,7 @@ Everything below was read off the hardware or out of `lspci`, `dmidecode` and th
 | Bar firmware | **`wshw_os.viking...2024.10.04.07`** | RTC stuck on 2023-12-19 |
 | **Remote** | 2.4 GHz RF, 10 keys, 38-key QWERTY on the back, Li-ion + USB dock | no part number printed on the unit |
 | Peripheral segment | **`192.168.16.0/24`**, compute at `192.168.16.1` | the bar only speaks to `.1` |
-| **HDMI in** | **`18d1:501e`** "Plankton Captured HDMI Video" (UVC 1.00), **`18d1:5021`** "Plankton Captured HDMI Audio" (C-Media) | video on USB3 `SS02`, audio on USB2 `HS06`, powered from the HDMI cable's +5 V |
+| **HDMI in** | **`18d1:501e`** "Plankton Captured HDMI Video" (UVC 1.00, YUYV only), **`18d1:5021`** "Plankton Captured HDMI Audio" (C-Media) | video on USB3 `SS02`, audio on USB2 `HS06`, powered from the HDMI cable's +5 V; resets unless a host holds `/dev/video0` open |
 | HDMI-CEC | **2 x Chrontel `CH7322`** on I2C3 at `0x75` and `0x76` | CEC for the two HDMI **outputs** (iGPU Port B / Port C), not for capture |
 
 ### Firmware, drivers and tooling

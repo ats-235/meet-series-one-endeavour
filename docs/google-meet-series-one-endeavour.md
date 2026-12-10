@@ -361,7 +361,7 @@ The stock firmware hides five peripherals and functions behind ChromeOS. Measure
 |---|---|---|
 | **Smart Camera** | proprietary protocol over PoE | **back** - RTSP + gRPC on the peripheral segment, §13.3 |
 | **Smart Audio Bar** | proprietary protocol over PoE | **back** - full-duplex USB Audio, speaker and microphone, §13.4 |
-| **HDMI in** | not PCI, not I2C: a USB device that only powers up once a source is plugged in | **back** - standard UVC video + UAC audio, no driver to write, see below |
+| **HDMI in** | not PCI, not I2C: a USB device that only powers up once a source is plugged in | **back and verified** - standard UVC video + UAC audio, no driver to write; needs an always-on consumer to hold HPD, see below |
 | **PoE on the four downlinks** | driven by the EC | **works** - 15 W on ports 11-13, 100 W on port 14; camera and bar both powered and answering on `192.168.16.0/24` |
 | **Remote** | 2.4 GHz RF, paired by the Google stack | not tested |
 | Google Admin remote management | - | **lost**, permanently |
@@ -406,7 +406,24 @@ usb 1-6: 18d1:5021  Plankton Captured HDMI Audio  -> snd-usb-audio -> card 2
 | Power | drawn from the HDMI cable's +5 V, so the bridge is invisible until a source is connected |
 | HID interface | consumer volume/mute only, no vendor control channel to unlock |
 
-**Status on this unit.** The bridge enumerates, binds, and exposes the nodes above. But no frames and no audio were delivered, and the connected source never saw a display. Since the +5 V pair is demonstrably good, the fault is in the cable's DDC or TMDS pairs or in the source, not in the compute. **Capture over this bridge is therefore unverified - only the enumeration is.**
+**Status: verified, with one caveat that matters.** With a MacBook as source the bridge delivers frames. 300 frames of `YUYV` 1920x1080 were captured and decoded, showing the source's own Displays panel with the external display recognised as **`TSB48kHz`**. No driver work, no firmware, no board init.
+
+**The caveat is HPD.** The bridge resets its entire USB side whenever the UVC stream is closed - both functions disconnect within 140 ms and re-enumerate about 2.5 s later:
+
+```
+[ 2457.306847] usb 1-6: USB disconnect, device number 9
+[ 2457.445856] usb 2-2: USB disconnect, device number 4
+[ 2459.894295] usb 2-2: new SuperSpeed USB device number 5 using xhci_hcd
+[ 2462.937906] usb 1-6: new full-speed USB device number 10 using xhci_hcd
+```
+
+Each reset drops HPD, so the source loses the display. That is exactly the "the external display appears for a second, then disappears" symptom: **the bridge only stays up while a host holds `/dev/video0` open.** With a capture held open for 35 s, 267 frames arrived and not one reset occurred; with nothing consuming the stream, the board cycles.
+
+Two consequences for anyone rebuilding this:
+
+- HDMI in needs an **always-on consumer** on `/dev/video0`, otherwise the source never keeps the display. A plain `v4l2-ctl --stream-mmap` is enough.
+- The bridge accepts **uncompressed `YUYV` only**, so that consumer costs real bandwidth. At 1280x720 and the ~8 fps this source negotiated, about 14 MB/s. Do not plan to run it off a slow bus.
+- USB autosuspend must stay off, or the same HPD drop happens on idle. `scripts/50-plankton.rules` pins `power/control=on` for both Plankton functions.
 
 **Practical consequence:** the four I350 ports become four ordinary network ports, and the room's own peripherals run on them. Out of the box, **it is no longer a meeting room**. §13 shows how to rebuild one, and the result is a Meet room with no Google licence attached.
 
