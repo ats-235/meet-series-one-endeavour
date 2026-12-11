@@ -830,17 +830,19 @@ The room use case: the compute drives one TV, boots straight into a full-screen 
 | Audio in and out | **gone** - the soundbar is a parts donor (§13.4) | **the one blocker** |
 | Browser | Chromium inside `cage`, one window, no desktop | written, not yet run on the TV |
 
-#### Audio is the open decision
+#### Audio is the open decision, and HDMI audio is not available
 
 The bar used to supply microphone and speaker over USB Audio Class. It does not any more, and this is the only thing between the current stack and a working room.
 
-**What does not work:** TV speakers over HDMI plus a separate USB microphone. There is no echo cancellation anywhere in that chain, so the far end hears itself and the room howls. This is the single most common way a home-built room fails.
+**Measured on this unit: there is no HDMI audio output.** `/proc/asound/cards` lists exactly one card, `avs_rt5663`, which is the 3.5 mm headset codec. The Intel Sunrise Point-LP HD Audio controller is present on PCI (`8086:9d71`) but **no codec is bound** - there is no `codec#*` node and no HDMI PCM device. So "let the TV play the sound over HDMI" is not a shortcut that works here. It would need the HDA codec brought up first, which is its own project.
+
+That leaves the 3.5 mm jack and USB. The jack has no echo cancellation, so a plain microphone plus the TV or a wired speaker howls.
 
 | Option | AEC | Verdict |
 |---|---|---|
 | **USB speakerphone** (Jabra Speak, Poly Sync, Anker PowerConf) | **hardware, inside the device** | **recommended** - enumerates as a standard UAC device, zero software, and puts the microphone next to the people instead of inside the TV |
-| TV speakers + USB microphone | none | howls |
-| TV speakers + the compute's 3.5 mm jack | none | howls |
+| 3.5 mm jack + a USB microphone | none | howls |
+| TV speakers over HDMI + USB microphone | none, and HDMI audio does not work on this unit anyway | not available |
 | Software AEC (PipeWire `module-echo-cancel`) | yes, but fragile | fallback only |
 
 #### Display mode
@@ -996,4 +998,5 @@ The failure without the delegate is the proof that the accelerator is really use
 | 2026-12-10 | **Hardware photos** | 42 teardown photos added under `assets/photos`, serials, FRU numbers, MACs and every decodable barcode mosaicked; verified by re-running OCR and a barcode decoder over the redacted files |
 | 2026-12-10 | SPI extraction assessed | **not needed** - WSON-8 cannot be clipped, the 16 MB image already exists from the internal programmer, and the flash already succeeded. See §10.1 |
 | 2026-12-11 | Soundbar teardown | 8 GB Kingston `EMMC08G-MB29` eMMC 5.1, **no SPI NOR anywhere**, 3 x Nanya DDR4, uPI VRM. The mic daughterboard is **sensors only** - 8 MEMS into 2 quad ADCs into an FFC, no SoC and no flash |
+| 2026-12-11 | Kiosk prerequisites | Chromium, `ffmpeg` and `cec-ctl` present, **`cage` missing**. A 4K display is live on `HDMI-A-2` (3840x2160, 2560x1440, 1920x1080). **No HDMI audio**: `/proc/asound/cards` holds only `avs_rt5663` (the 3.5 mm codec), and the HDA controller `8086:9d71` binds no codec at all |
 | 2026-12-11 | **Soundbar destroyed** | a ~40-contact dual-row connector was torn off `6050R0400501` during reassembly. Pads survived, connector did not. **Decision: parts donor, no repair, no dump** - see §13.4. The room stack loses its speaker and microphone |
