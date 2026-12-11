@@ -817,6 +817,83 @@ Also enable Wake-on-LAN as a safety net: `ethtool -s eno0 wol g`.
 
 ---
 
+### 13.9 Kiosk on a large display
+
+The room use case: the compute drives one TV, boots straight into a full-screen conference client, and nobody touches a keyboard.
+
+#### The chain
+
+| Stage | Component | State |
+|---|---|---|
+| Display | 2 x HDMI 1.4 out, CEC through 2 x Chrontel `CH7322` | works; CEC untested per TV |
+| Video in | Huddly camera `192.168.16.10` -> RTSP -> `ffmpeg` -> `/dev/video10` | **works** |
+| Audio in and out | **gone** - the soundbar is a parts donor (§13.4) | **the one blocker** |
+| Browser | Chromium inside `cage`, one window, no desktop | written, not yet run on the TV |
+
+#### Audio is the open decision
+
+The bar used to supply microphone and speaker over USB Audio Class. It does not any more, and this is the only thing between the current stack and a working room.
+
+**What does not work:** TV speakers over HDMI plus a separate USB microphone. There is no echo cancellation anywhere in that chain, so the far end hears itself and the room howls. This is the single most common way a home-built room fails.
+
+| Option | AEC | Verdict |
+|---|---|---|
+| **USB speakerphone** (Jabra Speak, Poly Sync, Anker PowerConf) | **hardware, inside the device** | **recommended** - enumerates as a standard UAC device, zero software, and puts the microphone next to the people instead of inside the TV |
+| TV speakers + USB microphone | none | howls |
+| TV speakers + the compute's 3.5 mm jack | none | howls |
+| Software AEC (PipeWire `module-echo-cancel`) | yes, but fragile | fallback only |
+
+#### Display mode
+
+HDMI 1.4 caps at 4K30 or 1080p60. **Run 1080p60.** Conference video is 1080p at best, the UHD 620 has nothing to gain, and 30 Hz judder on a 4K panel is worse than a clean upscale. Let the TV scale 1080p to its native panel.
+
+`meet-camera.sh` currently asks the camera for 1280x720. On a large screen that is soft. Raise the query string to `1920x1080` and check `ffmpeg` keeps up before committing to it.
+
+#### Auto-join: one press is unavoidable
+
+Google Meet has no deep link that starts a call. The kiosk lands on the room's permanent link and **someone presses Join**. Make that press cheap rather than trying to remove it:
+
+1. A USB keyboard or a one-key macro pad, mapped to Enter.
+2. A USB footswitch or arcade button wired as Enter.
+3. `ydotool` firing Enter a few seconds after load - brittle, and it needs a fixed load time.
+
+Do not automate the click through the DOM. Meet changes it, and the automation rots silently.
+
+#### Files
+
+| File | Role |
+|---|---|
+| `scripts/kiosk-launch.sh` | starts `cage` and puts Chromium inside it |
+| `scripts/kiosk.service` | systemd unit, `Restart=always`, self-restart every 24 h |
+| `/etc/kiosk/url` | the room's permanent link, one line |
+
+#### Setup
+
+```
+# Chromium refuses to run as root, hence a dedicated user
+useradd --create-home --groups video,render,audio kiosk
+
+install -m 755 scripts/kiosk-launch.sh /usr/local/bin/
+install -m 644 scripts/kiosk.service /etc/systemd/system/
+install -d -m 755 /etc/kiosk
+echo 'https://meet.google.com/xxx-yyyy-zzz' > /etc/kiosk/url
+
+# cage owns the DRM device, so nothing else may hold it
+systemctl disable --now gdm3 2>/dev/null || true
+systemctl daemon-reload
+systemctl enable --now kiosk.service
+```
+
+Then sign in to Google **once** inside the kiosk profile, so the room link does not ask for credentials on every boot. The profile lives in `/var/lib/kiosk/profile` and survives reboots.
+
+#### Three traps
+
+1. **Chromium will not run as root.** Hence the `kiosk` user. Running it as `ezra` would work but ties the room to a human account.
+2. **The permission bubble blocks the screen.** `--use-fake-ui-for-media-stream` is what makes an unattended room possible. Without it the room waits for a click nobody will make, and the preview stays black.
+3. **A kernel upgrade silently kills the camera.** `v4l2loopback` is a DKMS build (§13.7). If `/dev/video10` is gone, the kiosk shows a black preview with no error on screen. Check `systemctl status meet-camera` first, not the browser.
+
+---
+
 ## 14. The two Coral Edge TPUs
 
 The compute carries a **Coral M.2 Accelerator with Dual Edge TPU**: two `1ac1:089a` devices on PCI, 4 TOPS each. They are useless out of the box, because Debian does not build the staging `gasket` driver. Getting them to run inference took four separate problems to solve.

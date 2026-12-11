@@ -1,0 +1,30 @@
+[Unit]
+Description=Kiosk browser on the room display
+After=meet-bridge.service meet-camera.service
+Wants=meet-camera.service
+# cage prend le peripherique DRM pour lui : rien d'autre ne doit le tenir.
+Conflicts=getty@tty1.service display-manager.service
+
+[Service]
+Type=simple
+User=kiosk
+Group=kiosk
+SupplementaryGroups=video render audio
+# PAMName=login + TTYPath donnent au service un siege logind, sans lequel
+# cage ne peut pas ouvrir /dev/dri/card0.
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+Environment=XDG_RUNTIME_DIR=/run/kiosk
+ExecStart=/usr/local/bin/kiosk-launch.sh
+Restart=always
+RestartSec=5
+# Un navigateur laisse tourner des semaines finit par fuir. Un redemarrage
+# toutes les 24 h coute une vingtaine de secondes. A ajuster si la salle est
+# occupee a l'heure ou le compteur tombe.
+RuntimeMaxSec=86400
+
+[Install]
+WantedBy=multi-user.target
