@@ -670,6 +670,39 @@ Both run at 48 kHz. The speaker was confirmed by ear on this unit. **Lenovo's PS
 
 > **One caveat measured on this unit.** The capture stream enumerated and ran at the correct rate, but carried digital silence (`max_volume: -84.3 dB` over 5 s, `mean_volume: -91.0 dB`). The interface is a normal UAC capture device, so if the array stays silent the mute is on the bar's DSP side, not in the driver. Raise `PCM`, check the bar is out of standby, and re-measure before concluding anything.
 
+#### Hardware inventory, and why this unit is now a parts donor
+
+Opened on 2026-12-11. The bar carries **no SPI NOR at all** - storage is a single eMMC, so there is nothing to clip and nothing to reprogram out of circuit.
+
+| Item | Part | Notes |
+|---|---|---|
+| Storage | **Kingston `EMMC08G-MB29`**, FBGA-153, eMMC 5.1 | 8 GB: BOOT1/BOOT2 4 MB each, plus ~7.28 GB user area |
+| RAM | 3 x **Nanya `NT5AD256M16D4-HR`** DDR4 | 1.5-2 GB |
+| Power | **uPI `VP9014R`** + 2 x **`VP6014 HF`** DrMOS, 4 x 10 uH | a full apps-processor VRM, not a microcontroller rail |
+| Mux | **Parade `PS516A`** | |
+| Config EEPROM | 8-pin Microchip SOIC, marking `SLD / E949 / WWO` | board identity only, holds no firmware. The only clippable part on the bar; left alone |
+| Mic daughterboard | 8 MEMS mics -> 2 quad ADCs -> FFC | **sensors only**: no SoC, no flash, no firmware |
+
+Three board part numbers are silkscreened, and they are easy to confuse:
+
+| Board | Marking | Carries |
+|---|---|---|
+| `6050A0400601` | `MV-6` / `HSB J` | the test-point cluster: `TP101`-`TP104`, `TP306`-`TP313`, `TP405`/`TP409`/`TP410`, `TP501`/`TP505` |
+| `6050R0400601` | `MV-01-Connector PVT` / `H58J` | the speaker JSTs and the intact end of the `MAIN BD` FFC |
+| `6050R0400501` | `4551H` / `GTW` | the damaged board, see below |
+
+**The damage.** During reassembly a **~40-contact, dual-row, sub-millimetre-pitch connector was torn completely off** board `6050R0400501`. The footprint survived - the pads are still on the board, though one row lost its surface finish and the whole field is covered in Kapton adhesive. The connector body is destroyed, with several solder tails snapped.
+
+**Decision: parts donor, no repair.** This bar will not be brought back.
+
+1. Forty contacts at sub-millimetre pitch cannot be re-made by pressure or tape. Reassembled as-is, it does not work.
+2. A proper repair means hot-air rework, and the connector's part number is **not silkscreened**. Identification would have to come from the intact twin on `6050R0400601`.
+3. The research value was in the storage, not the speaker.
+
+**No dump attempted.** The eMMC is **BGA-153**, so there is no clip path - the same wall as the `W25Q128JV` on the compute (§10.1). An in-circuit read would need `CLK`/`CMD`/`DAT0`/`VCC`/`VCCQ` brought out and the SoC held in reset; anything less is a desolder-and-reball bench job. The bar's firmware is not needed for the room stack, so the cost does not justify it.
+
+> **Consequence for the room stack.** This unit no longer provides a speaker or a microphone. The USB Audio Class path described above was measured while the bar was intact. The room stack now has to source its audio elsewhere - the display over HDMI, a USB speakerphone, or the compute's 3.5 mm jack.
+
 ### 13.5 Bring-up sequence
 
 What a peripheral needs before it starts talking:
@@ -778,8 +811,7 @@ Also enable Wake-on-LAN as a safety net: `ethtool -s eno0 wol g`.
 
 ### 13.8 What is still unknown
 
-- The soundbar's gRPC API: no public proto has been found. Its 554 RTSP server may carry an audio path, but the microphone is already reachable over USB, so this is no longer on the critical path.
-- The purpose of ports 15000 and 20000-24000 on the bar.
+- ~~The soundbar's gRPC API~~ and ~~ports 15000 / 20000-24000~~ - **closed as moot.** No public proto was ever found, the 554 RTSP server exposed no valid mount point out of 33 tried, and the bar is now a parts donor (§13.4). `loonix.embedded.updater.LoonixUpdater` will not be mapped.
 - The camera's ONVIF HTTP endpoint never listens, so ONVIF-based discovery and profile enumeration are unusable.
 - Whether the camera's `StreamAudio` returns the far-end audio or its own microphones.
 
@@ -886,3 +918,5 @@ The failure without the delegate is the proof that the accelerator is really use
 | 2026-12-09 | **Coral TPUs operational** | `gasket`+`apex` built (one-line patch for 6.12), DKMS registered, `libedgetpu` 16.0tf2.17.1, `tflite_runtime` 2.17.1 on Python 3.12 via uv, **3.38 ms/inference, 296 img/s** |
 | 2026-12-10 | **Hardware photos** | 42 teardown photos added under `assets/photos`, serials, FRU numbers, MACs and every decodable barcode mosaicked; verified by re-running OCR and a barcode decoder over the redacted files |
 | 2026-12-10 | SPI extraction assessed | **not needed** - WSON-8 cannot be clipped, the 16 MB image already exists from the internal programmer, and the flash already succeeded. See §10.1 |
+| 2026-12-11 | Soundbar teardown | 8 GB Kingston `EMMC08G-MB29` eMMC 5.1, **no SPI NOR anywhere**, 3 x Nanya DDR4, uPI VRM. The mic daughterboard is **sensors only** - 8 MEMS into 2 quad ADCs into an FFC, no SoC and no flash |
+| 2026-12-11 | **Soundbar destroyed** | a ~40-contact dual-row connector was torn off `6050R0400501` during reassembly. Pads survived, connector did not. **Decision: parts donor, no repair, no dump** - see §13.4. The room stack loses its speaker and microphone |
